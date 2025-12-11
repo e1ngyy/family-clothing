@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monochrome Clothing | Black & White Fashion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f5f5f5; color: #333; line-height: 1.6; position: relative; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        header { background-color: #000; color: white; padding: 30px 0; margin-bottom: 40px; text-align: center; border-bottom: 5px solid #888; position: relative; }
+        h1 { font-size: 2.8rem; letter-spacing: 2px; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2rem; color: #aaa; font-weight: 300; }
+        
+        /* Hidden Flower Button */
+        .secret-flower {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .secret-flower:hover {
+            transform: scale(1.1);
+            background-color: #333;
+        }
+        
+        .secret-flower i {
+            color: white;
+            font-size: 24px;
+        }
+        
+        /* Password Modal */
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .password-modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .password-modal h3 {
+            margin-bottom: 20px;
+            color: #222;
+            font-size: 1.5rem;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        .password-input:focus {
+            border-color: #000;
+            outline: none;
+        }
+        
+        .password-error {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+        
+        /* Admin Page */
+        .admin-page {
+            display: none;
+            padding: 40px 20px;
+            background-color: white;
+            min-height: 100vh;
+        }
+        
+        .admin-header {
+            background-color: #000;
+            color: white;
+            padding: 30px;
+            margin-bottom: 40px;
+            border-radius: 10px;
+        }
+        
+        .admin-header h2 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .admin-header p {
+            color: #aaa;
+        }
+        
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .admin-section {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 5px solid #000;
+        }
+        
+        .admin-section h3 {
+            margin-bottom: 20px;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-section h3 i {
+            color: #555;
+        }
+        
+        .admin-input-group {
+            margin-bottom: 20px;
+        }
+        
+        .admin-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .admin-input-group input,
+        .admin-input-group textarea,
+        .admin-input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .admin-input-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        /* Controls */
+        .controls { background-color: white; padding: 25px; margin-bottom: 40px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid #ddd; }
+        .controls h2 { margin-bottom: 20px; color: #222; display: flex; align-items: center; gap: 10px; }
+        .controls h2 i { color: #555; }
+        .control-buttons { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; }
+        .btn { padding: 12px 24px; background-color: #222; color: white; border: none; border-radius: 4px; cursor: pointer; transition: all 0.3s ease; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+        .btn:hover { background-color: #444; }
+        .btn-primary { background-color: #000; }
+        .btn-primary:hover { background-color: #333; }
+        .btn-secondary { background-color: #555; }
+        .btn-secondary:hover { background-color: #777; }
+        .edit-mode-indicator { background-color: #f0f0f0; padding: 15px; border-radius: 4px; border-left: 4px solid #000; display: none; }
+        .edit-mode-indicator.active { display: block; }
+        
+        /* Gallery */
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; margin-bottom: 50px; }
+        .clothing-card { background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease; border: 1px solid #eee; }
+        .clothing-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .card-image { height: 250px; overflow: hidden; background-color: #f9f9f9; display: flex; align-items: center; justify-content: center; }
+        .card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .clothing-card:hover .card-image img { transform: scale(1.05); }
+        .card-content { padding: 20px; }
+        .card-content h3 { font-size: 1.4rem; margin-bottom: 10px; color: #222; }
+        .card-content p { color: #666; margin-bottom: 15px; font-size: 0.95rem; }
+        .card-content .price { font-size: 1.5rem; font-weight: 700; color: #000; }
+        
+        /* Editable */
+        .editable { border: 1px dashed transparent; padding: 2px 5px; border-radius: 3px; transition: all 0.2s ease; }
+        .editable:hover { background-color: #f9f9f9; border-color: #ccc; }
+        .editing { border: 1px solid #000; background-color: #f5f5f5; outline: none; }
+        
+        /* Footer */
+        footer { background-color: #000; color: #aaa; padding: 30px 0; text-align: center; margin-top: 50px; border-top: 5px solid #888; }
+        footer p { margin-bottom: 10px; }
+        .footer-links { display: flex; justify-content: center; gap: 20px; margin-top: 15px; }
+        .footer-links a { color: #ddd; text-decoration: none; transition: color 0.3s ease; }
+        .footer-links a:hover { color: white; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background-color: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { color: #222; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #777; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .gallery { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+            .control-buttons { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+            h1 { font-size: 2.2rem; }
+            .admin-controls { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) { 
+            .gallery { grid-template-columns: 1fr; } 
+            .container { padding: 15px; }
+            .secret-flower {
+                bottom: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hidden Flower Button -->
+    <div class="secret-flower" id="secretFlower" title="Secret Admin Access">
+        <i class="fas fa-seedling"></i>
+    </div>
+    
+    <!-- Password Modal -->
+    <div class="password-modal" id="passwordModal">
+        <div class="password-modal-content">
+            <h3><i class="fas fa-lock"></i> Admin Access Required</h3>
+            <p>Enter the password to access the admin panel:</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="Enter password" autocomplete="off">
+            <div class="password-error" id="passwordError"></div>
+            <button class="btn btn-primary" id="submitPassword" style="width: 100%;">
+                <i class="fas fa-unlock"></i> Unlock Admin Panel
+            </button>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #777;">
+                <i class="fas fa-info-circle"></i> Hint: The password is 123QWEasd
+            </p>
+        </div>
+    </div>
+    
+    <!-- Main Clothing Website -->
+    <div id="mainWebsite">
+        <header>
+            <div class="container">
+                <h1>MONOCHROME CLOTHING</h1>
+                <p class="subtitle">A minimalist black & white clothing collection</p>
+            </div>
+        </header>
+        
+        <main class="container">
+            <section class="controls">
+                <h2><i class="fas fa-sliders-h"></i> Editor Controls</h2>
+                <div class="control-buttons">
+                    <button class="btn btn-primary" id="toggleEditBtn">
+                        <i class="fas fa-edit"></i> Toggle Edit Mode
+                    </button>
+                    <button class="btn btn-secondary" id="addItemBtn">
+                        <i class="fas fa-plus-circle"></i> Add New Item
+                    </button>
+                    <button class="btn btn-secondary" id="resetGalleryBtn">
+                        <i class="fas fa-redo"></i> Reset to Default
+                    </button>
+                    <button class="btn btn-secondary" id="saveGalleryBtn">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+                
+                <div class="edit-mode-indicator" id="editModeIndicator">
+                    <strong>Edit Mode Active:</strong> Click on any text or price to edit. Click on an image to change it.
+                </div>
+            </section>
+            
+            <section class="gallery" id="clothingGallery">
+                <!-- Clothing items will be generated here -->
+            </section>
+        </main>
+        
+        <footer>
+            <div class="container">
+                <p>Monochrome Clothing Collection &copy; 2023</p>
+                <p>All images are placeholder examples. Replace with your own.</p>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+                    <a href="#"><i class="fas fa-info-circle"></i> About</a>
+                    <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Admin Page (Hidden by default) -->
+    <div class="admin-page" id="adminPage">
+        <div class="container">
+            <div class="admin-header">
+                <h2><i class="fas fa-user-shield"></i> Admin Control Panel</h2>
+                <p>Full control over the clothing website. Make changes and they'll be reflected immediately.</p>
+            </div>
+            
+            <div class="admin-controls">
+                <div class="admin-section">
+                    <h3><i class="fas fa-palette"></i> Website Colors</h3>
+                    <div class="admin-input-group">
+                        <label for="primaryColor">Primary Color</label>
+                        <input type="color" id="primaryColor" value="#000000">
+                    </div>
+                    <div class="admin-input-group">
+                        <label for="secondaryColor">Secondary Color</label>
+                        <input type="color" id="secondaryColor" value="#ffffff">
+                    </div>
+                    <button class="btn btn-primary" id="applyColors">
+                        <i class="fas fa-check"></i> Apply Colors
+                    </button>
+                </div>
+                
+                <div class="admin-section">
+                    <h3><i class="fas fa-font"></i> Website Text</h3>
+                    <div class="admin-input-group">
+                        <label for="siteTitle">Website Title</label>
+                        <input type="text" id="siteTitle" value="MONOCHROME CLOTHING">
+                    </div>
+                    <div class="admin-input-group">
+                        <label for="siteSubtitle">Website Subtitle</label>
+                        <input type="text" id="siteSubtitle" value="A minimalist black & white clothing collection">
+                    </div>
+                    <button class="btn btn-primary" id="applyText">
+                        <i class="fas fa-check"></i> Update Text
+                    </button>
+                </div>
+                
+                <div class="admin-section">
+                    <h3><i class="fas fa-cog"></i> Advanced Settings</h3>
+                    <div class="admin-input-group">
+                        <label for="defaultPrice">Default Price for New Items ($)</label>
+                        <input type="number" id="defaultPrice" value="49.99" step="0.01">
+                    </div>
+                    <div class="admin-input-group">
+                        <label for="itemsPerRow">Items Per Row</label>
+                        <select id="itemsPerRow">
+                            <option value="2">2 Items</option>
+                            <option value="3" selected>3 Items</option>
+                            <option value="4">4 Items</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="applySettings">
+                        <i class="fas fa-check"></i> Apply Settings
+                    </button>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-boxes"></i> Bulk Operations</h3>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" id="exportData">
+                        <i class="fas fa-download"></i> Export All Data
+                    </button>
+                    <button class="btn btn-secondary" id="importData">
+                        <i class="fas fa-upload"></i> Import Data
+                    </button>
+                    <button class="btn btn-primary" id="backToSite">
+                        <i class="fas fa-arrow-left"></i> Back to Website
+                    </button>
+                    <button class="btn" style="background-color: #d32f2f;" id="logoutAdmin">
+                        <i class="fas fa-sign-out-alt"></i> Lock Admin Panel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for adding/editing items -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Clothing Item</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="itemForm">
+                <div class="form-group">
+                    <label for="itemTitle">Item Title</label>
+                    <input type="text" id="itemTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemDescription">Description</label>
+                    <textarea id="itemDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="itemPrice">Price ($)</label>
+                    <input type="number" id="itemPrice" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemImage">Image URL</label>
+                    <input type="text" id="itemImage" placeholder="https://images.unsplash.com/..." required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-check"></i> Save Item
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // ========== PASSWORD PROTECTION ==========
+        const secretFlower = document.getElementById('secretFlower');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordError = document.getElementById('passwordError');
+        const submitPassword = document.getElementById('submitPassword');
+        const mainWebsite = document.getElementById('mainWebsite');
+        const adminPage = document.getElementById('adminPage');
+        const backToSite = document.getElementById('backToSite');
+        const logoutAdmin = document.getElementById('logoutAdmin');
+        
+        const CORRECT_PASSWORD = "123QWEasd";
+        
+        // Show password modal when flower is clicked
+        secretFlower.addEventListener('click', () => {
+            passwordModal.style.display = 'flex';
+            passwordInput.focus();
+        });
+        
+        // Check password
+        submitPassword.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+        
+        function checkPassword() {
+            if (passwordInput.value === CORRECT_PASSWORD) {
+                // Correct password
+                passwordError.textContent = '';
+                passwordModal.style.display = 'none';
+                mainWebsite.style.display = 'none';
+                adminPage.style.display = 'block';
+                passwordInput.value = '';
+                
+                // Initialize admin panel with current values
+                initializeAdminPanel();
+            } else {
+                // Wrong password
+                passwordError.textContent = 'Incorrect password. Try again.';
+                passwordInput.value = '';
+                passwordInput.focus();
+                
+                // Shake animation for wrong password
+                passwordInput.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    passwordInput.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        // Add shake animation for wrong password
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Back to website button
+        backToSite.addEventListener('click', () => {
+            adminPage.style.display = 'none';
+            mainWebsite.style.display = 'block';
+        });
+        
+        // Logout/lock admin panel
+        logoutAdmin.addEventListener('click', () => {
+            if (confirm('Lock the admin panel? You will need to enter the password again.')) {
+                adminPage.style.display = 'none';
+                mainWebsite.style.display = 'block';
+            }
+        });
+        
+        // ========== ADMIN PANEL FUNCTIONS ==========
+        function initializeAdminPanel() {
+            // Set current values
+            document.getElementById('siteTitle').value = document.querySelector('h1').textContent;
+            document.getElementById('siteSubtitle').value = document.querySelector('.subtitle').textContent;
+            
+            // Apply color changes
+            document.getElementById('applyColors').addEventListener('click', applyColorChanges);
+            
+            // Apply text changes
+            document.getElementById('applyText').addEventListener('click', applyTextChanges);
+            
+            // Apply settings
+            document.getElementById('applySettings').addEventListener('click', applySettings);
+            
+            // Export data
+            document.getElementById('exportData').addEventListener('click', exportData);
+            
+            // Import data
+            document.getElementById('importData').addEventListener('click', importData);
+        }
+        
+        function applyColorChanges() {
+            const primaryColor = document.getElementById('primaryColor').value;
+            const secondaryColor = document.getElementById('secondaryColor').value;
+            
+            // Update CSS variables or inline styles
+            document.documentElement.style.setProperty('--primary-color', primaryColor);
+            document.documentElement.style.setProperty('--secondary-color', secondaryColor);
+            
+            // Update specific elements
+            document.querySelectorAll('header, footer, .btn-primary').forEach(el => {
+                el.style.backgroundColor = primaryColor;
+            });
+            
+            document.querySelectorAll('body, .controls, .clothing-card').forEach(el => {
+                el.style.backgroundColor = secondaryColor;
+            });
+            
+            alert('Colors updated successfully!');
+        }
+        
+        function applyTextChanges() {
+            const newTitle = document.getElementById('siteTitle').value;
+            const newSubtitle = document.getElementById('siteSubtitle').value;
+            
+            document.querySelector('h1').textContent = newTitle;
+            document.querySelector('.subtitle').textContent = newSubtitle;
+            
+            alert('Website text updated successfully!');
+        }
+        
+        function applySettings() {
+            const itemsPerRow = document.getElementById('itemsPerRow').value;
+            const defaultPrice = document.getElementById('defaultPrice').value;
+            
+            // Update gallery grid
+            const gallery = document.querySelector('.gallery');
+            if (itemsPerRow === '2') {
+                gallery.style.gridTemplateColumns = 'repeat(auto-fill, minmax(350px, 1fr))';
+            } else if (itemsPerRow === '3') {
+                gallery.style.gridTemplateColumns = 'repeat(auto-fill, minmax(280px, 1fr))';
+            } else if (itemsPerRow === '4') {
+                gallery.style.gridTemplateColumns = 'repeat(auto-fill, minmax(220px, 1fr))';
+            }
+            
+            // Store default price in localStorage for use when adding new items
+            localStorage.setItem('defaultPrice', defaultPrice);
+            
+            alert('Settings applied successfully!');
+        }
+        
+        function exportData() {
+            const data = {
+                clothingItems: clothingItems,
+                websiteTitle: document.querySelector('h1').textContent,
+                websiteSubtitle: document.querySelector('.subtitle').textContent,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'clothing-website-data.json';
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            alert('Data exported successfully!');
+        }
+        
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+                        
+                        if (importedData.clothingItems) {
+                            clothingItems = importedData.clothingItems;
+                            localStorage.setItem('clothingItems', JSON.stringify(clothingItems));
+                            renderGallery();
+                        }
+                        
+                        if (importedData.websiteTitle) {
+                            document.querySelector('h1').textContent = importedData.websiteTitle;
+                            document.getElementById('siteTitle').value = importedData.websiteTitle;
+                        }
+                        
+                        if (importedData.websiteSubtitle) {
+                            document.querySelector('.subtitle').textContent = importedData.websiteSubtitle;
+                            document.getElementById('siteSubtitle').value = importedData.websiteSubtitle;
+                        }
+                        
+                        alert('Data imported successfully!');
+                    } catch (error) {
+                        alert('Error importing data: Invalid file format');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+        
+        // ========== ORIGINAL CLOTHING WEBSITE CODE ==========
+        // Default clothing items
+        const defaultClothingItems = [
+            {
+                id: 1,
+                title: "Classic White Shirt",
+                description: "Minimalist cotton shirt with tailored fit. Perfect for both casual and formal occasions.",
+                price: 45.99,
+                image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                title: "Black Denim Jacket",
+                description: "Slim-fit denim jacket in pure black. Features multiple pockets and a comfortable lining.",
+                price: 78.50,
+                image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                title: "Monochromatic Sweater",
+                description: "Warm wool sweater with a geometric black and white pattern. Ideal for colder seasons.",
+                price: 62.00,
+                image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                title: "Elegant Black Dress",
+                description: "Knee-length dress with subtle texture. Perfect for evening events or professional settings.",
+                price: 89.99,
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                title: "White Linen Pants",
+                description: "Lightweight linen pants with a relaxed fit. Features an elastic waistband for maximum comfort.",
+                price: 55.75,
+                image: "https://images.unsplash.com/photo-1582418702059-97ebafb35d09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6,
+                title: "Graphic T-Shirt",
+                description: "Cotton t-shirt with a bold black and white abstract design. Made from organic materials.",
+                price: 28.99,
+                image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+        
+        // Initialize
+        let clothingItems = JSON.parse(localStorage.getItem('clothingItems')) || [...defaultClothingItems];
+        let editMode = false;
+        let editingItemId = null;
+        
+        // DOM Elements
+        const clothingGallery = document.getElementById('clothingGallery');
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        const editModeIndicator = document.getElementById('editModeIndicator');
+        const addItemBtn = document.getElementById('addItemBtn');
+        const resetGalleryBtn = document.getElementById('resetGalleryBtn');
+        const saveGalleryBtn = document.getElementById('saveGalleryBtn');
+        const itemModal = document.getElementById('itemModal');
+        const closeModal = document.getElementById('closeModal');
+        const itemForm = document.getElementById('itemForm');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        // Render gallery
+        function renderGallery() {
+            clothingGallery.innerHTML = '';
+            
+            clothingItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'clothing-card';
+                card.dataset.id = item.id;
+                
+                card.innerHTML = `
+                    <div class="card-image">
+                        <img src="${item.image}" alt="${item.title}">
+                    </div>
+                    <div class="card-content">
+                        <h3 class="editable" data-field="title">${item.title}</h3>
+                        <p class="editable" data-field="description">${item.description}</p>
+                        <div class="price editable" data-field="price">$${item.price.toFixed(2)}</div>
+                    </div>
+                `;
+                
+                clothingGallery.appendChild(card);
+            });
+            
+            if (editMode) enableEditMode();
+        }
+        
+        // Toggle edit mode
+        function toggleEditMode() {
+            editMode = !editMode;
+            
+            if (editMode) {
+                toggleEditBtn.innerHTML = '<i class="fas fa-times"></i> Exit Edit Mode';
+                toggleEditBtn.style.backgroundColor = '#d32f2f';
+                editModeIndicator.classList.add('active');
+                enableEditMode();
+            } else {
+                toggleEditBtn.innerHTML = '<i class="fas fa-edit"></i> Toggle Edit Mode';
+                toggleEditBtn.style.backgroundColor = '';
+                editModeIndicator.classList.remove('active');
+                disableEditMode();
+            }
+        }
+        
+        // Enable edit mode
+        function enableEditMode() {
+            const editables = document.querySelectorAll('.editable');
+            editables.forEach(editable => {
+                editable.addEventListener('click', handleEditableClick);
+            });
+            
+            const images = document.querySelectorAll('.card-image');
+            images.forEach(image => {
+                image.style.cursor = 'pointer';
+                image.addEventListener('click', handleImageClick);
+            });
+            
+            const cards = document.querySelectorAll('.clothing-card');
+            cards.forEach(card => {
+                if (!card.querySelector('.delete-btn')) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-secondary delete-btn';
+                    deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                    deleteBtn.style.marginTop = '10px';
+                    deleteBtn.style.width = '100%';
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const itemId = parseInt(card.dataset.id);
+                        deleteItem(itemId);
+                    });
+                    
+                    card.querySelector('.card-content').appendChild(deleteBtn);
+                }
+            });
+        }
+        
+        // Disable edit mode
+        function disableEditMode() {
+            const editables = document.querySelectorAll('.editable');
+            editables.forEach(editable => {
+                editable.removeEventListener('click', handleEditableClick);
+                editable.classList.remove('editing');
+            });
+            
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            deleteButtons.forEach(button => button.remove());
+            
+            const images = document.querySelectorAll('.card-image');
+            images.forEach(image => {
+                image.style.cursor = 'default';
+                image.removeEventListener('click', handleImageClick);
+            });
+        }
+        
+        // Handle editable click
+        function handleEditableClick(e) {
+            if (!editMode) return;
+            
+            const element = e.target;
+            const field = element.dataset.field;
+            const itemId = parseInt(element.closest('.clothing-card').dataset.id);
+            
+            if (field === 'price') {
+                const currentValue = element.textContent.replace('$', '');
+                element.innerHTML = `<input type="number" class="edit-input" value="${currentValue}" step="0.01" min="0">`;
+            } else if (field === 'description') {
+                element.innerHTML = `<textarea class="edit-input" rows="3">${element.textContent}</textarea>`;
+            } else {
+                element.innerHTML = `<input type="text" class="edit-input" value="${element.textContent}">`;
+            }
+            
+            const input = element.querySelector('.edit-input');
+            input.focus();
+            element.classList.add('editing');
+            
+            input.addEventListener('blur', () => saveEdit(itemId, field, input.value));
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && field !== 'description') {
+                    e.preventDefault();
+                    saveEdit(itemId, field, input.value);
+                }
+            });
+        }
+        
+        // Handle image click
+        function handleImageClick(e) {
+            if (!editMode) return;
+            
+            const card = e.target.closest('.clothing-card');
+            const itemId = parseInt(card.dataset.id);
+            const newImageUrl = prompt('Enter new image URL:', 'https://images.unsplash.com/photo-...');
+            
+            if (newImageUrl && newImageUrl.trim() !== '') {
+                updateItem(itemId, 'image', newImageUrl.trim());
+                card.querySelector('img').src = newImageUrl.trim();
+            }
+        }
+        
+        // Save edit
+        function saveEdit(itemId, field, value) {
+            updateItem(itemId, field, field === 'price' ? parseFloat(value) : value);
+            renderGallery();
+        }
+        
+        // Update item
+        function updateItem(itemId, field, value) {
+            const itemIndex = clothingItems.findIndex(item => item.id === itemId);
+            if (itemIndex !== -1) clothingItems[itemIndex][field] = value;
+        }
+        
+        // Delete item
+        function deleteItem(itemId) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                clothingItems = clothingItems.filter(item => item.id !== itemId);
+                renderGallery();
+            }
+        }
+        
+        // Add new item
+        function addNewItem() {
+            editingItemId = null;
+            modalTitle.textContent = 'Add New Clothing Item';
+            itemForm.reset();
+            itemModal.style.display = 'flex';
+        }
+        
+        // Reset gallery
+        function resetGallery() {
+            if (confirm('Reset gallery to default items? This will remove all your changes.')) {
+                clothingItems = [...defaultClothingItems];
+                localStorage.removeItem('clothingItems');
+                renderGallery();
+            }
+        }
+        
+        // Save gallery
+        function saveGallery() {
+            localStorage.setItem('clothingItems', JSON.stringify(clothingItems));
+            alert('Gallery saved successfully!');
+        }
+        
+        // Handle form submission
+        itemForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newItem = {
+                id: editingItemId || Date.now(),
+                title: document.getElementById('itemTitle').value,
+                description: document.getElementById('itemDescription').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                image: document.getElementById('itemImage').value
+            };
+            
+            if (editingItemId) {
+                const itemIndex = clothingItems.findIndex(item => item.id === editingItemId);
+                if (itemIndex !== -1) clothingItems[itemIndex] = newItem;
+            } else {
+                clothingItems.push(newItem);
+            }
+            
+            itemModal.style.display = 'none';
+            renderGallery();
+        });
+        
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            itemModal.style.display = 'none';
+        });
+        
+        // Event listeners
+        toggleEditBtn.addEventListener('click', toggleEditMode);
+        addItemBtn.addEventListener('click', addNewItem);
+        resetGalleryBtn.addEventListener('click', resetGallery);
+        saveGalleryBtn.addEventListener('click', saveGallery);
+        
+        // Initial render
+        renderGallery();
+    </script>
+</body>
+</html>
